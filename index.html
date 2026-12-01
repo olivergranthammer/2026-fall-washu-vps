@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         #bg-video {
             position: fixed;
             right: 0;
@@ -62,8 +66,10 @@
             margin-right: auto;
         }
 
-        /* Styled music player matching page cards */
+        /* Shared card dimensions matching the music player */
+        .page-card,
         .music-player {
+            width: 100%;
             max-width: 520px;
             margin: 0 auto;
             background-color: #000000;
@@ -72,6 +78,14 @@
             border: 2px solid #8d8c8c;
             font-family: monospace;
             color: #ffffff;
+        }
+
+        .page-card h2 {
+            margin-top: 0;
+        }
+
+        .page-card ul {
+            margin-bottom: 0;
         }
 
         .player-header {
@@ -148,7 +162,7 @@
     </div>
     <p></p>
 
-    <div style="background-color: #000000; padding: 10px; border-radius: 0px; border: 2px solid #8d8c8c;">
+    <div class="page-card">
         <h2>EXERCISES</h2>
         <ul>
             <li><a href="profile.html">PROFILE</a></li>
@@ -157,7 +171,7 @@
     </div>
     <p></p>
 
-    <div style="background-color: #000000; padding: 10px; border-radius: 0px; border: 2px solid #8d8c8c;">
+    <div class="page-card">
         <h2>READINGS AND MEDIA RESPONSES</h2>
         <ul>
             <li><a href="reading1.html">WHY_RESTAURANT_MENUS</a></li>
@@ -171,7 +185,7 @@
     </div>
     <p></p>
 
-    <div style="background-color: #000000; padding: 10px; border-radius: 0px; border: 2px solid #8d8c8c;">
+    <div class="page-card">
         <h2>WRITING EXERCISES</h2>
         <ul>
             <li><a href="writing1.html">RITUAL</a></li>
@@ -181,7 +195,7 @@
     </div>
     <p></p>
 
-    <div style="background-color: #000000; padding: 10px; border-radius: 0px; border: 2px solid #8d8c8c;">
+    <div class="page-card">
         <h2>PROJECTS</h2>
         <ul>
             <li><a href="project1/index.html">P1.SEOUL_TACO_MENU</a></li>
