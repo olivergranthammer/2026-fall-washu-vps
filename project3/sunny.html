@@ -73,6 +73,8 @@
             height: 100%;
             z-index: 0;
             object-fit: cover;
+            transform: translateZ(0);
+            backface-visibility: hidden;
         }
 
         /* Ensure page content sits on top of the video */
@@ -90,7 +92,7 @@
             top: calc(14px + env(safe-area-inset-top));
             left: calc(14px + env(safe-area-inset-left));
             z-index: 10;
-            color: gray;
+            color: #1E3E68;
             font-family: var(--standby-font);
             font-size: 96px;
             line-height: 1;
@@ -104,7 +106,7 @@
             left: calc(28px + env(safe-area-inset-left));
             margin: 0;
             z-index: 10;
-            color: gray;
+            color: #1E3E68;
             font-family: var(--standby-font);
             font-size: 32px;
             font-weight: 400;
@@ -116,7 +118,7 @@
         .weather-readout {
             display: inline-flex;
             align-items: center;
-            gap: 12px; /* Space between St. Louis, icon, and 48°F */
+            gap: 12px; /* Space between St. Louis, icon, and 65°F */
         }
 
         .weather-icon {
@@ -134,8 +136,8 @@
             bottom: calc(18px + env(safe-area-inset-bottom));
             left: calc(44px + env(safe-area-inset-left));
             z-index: 10;
-            width: 40px;
-            height: 40px;
+            width: 60px;
+            height: 60px;
             padding: 0;
             border: none;
             background: transparent;
@@ -147,7 +149,7 @@
         }
 
         #sound-toggle img {
-            width: 150%;
+            width: 100%;
             height: 100%;
             margin: 0;
             object-fit: contain;
@@ -174,13 +176,13 @@
             <span>65°F</span>
         </h1>
 
-        <button id="sound-toggle" type="button" aria-label="Toggle sound" aria-pressed="false">
-            <img id="sound-icon" src="soundon.png" alt="">
+        <button id="sound-toggle" type="button" aria-label="Toggle sound" aria-pressed="true">
+            <img id="sound-icon" src="soundoff.png" alt="">
         </button>
 
         <audio id="ambient-audio" src="wind.mp3" loop preload="auto"></audio>
 
-        <video autoplay muted loop playsinline id="bg-video">
+        <video autoplay muted playsinline preload="auto" id="bg-video">
             <source src="sunnysky.mp4" type="video/mp4">
         </video>
 
@@ -192,6 +194,7 @@
         const soundToggle = document.getElementById('sound-toggle');
         const soundIcon = document.getElementById('sound-icon');
         const ambientAudio = document.getElementById('ambient-audio');
+        const bgVideo = document.getElementById('bg-video');
 
         // Replace these filenames with your PNG paths
         const SOUND_ON_ICON = 'soundon.png';
@@ -215,6 +218,12 @@
             soundIcon.src = isMuted ? SOUND_OFF_ICON : SOUND_ON_ICON;
         }
 
+        function restartVideoLoop() {
+            // Seek slightly past 0.0 to bypass a corrupted initial keyframe/buffer reset
+            bgVideo.currentTime = 0.04;
+            bgVideo.play().catch(() => {});
+        }
+
         // Start muted so browsers allow load/autoplay readiness; first click unmutes and plays
         ambientAudio.muted = true;
         syncSoundUI(true);
@@ -226,6 +235,15 @@
 
             if (!nextMuted && ambientAudio.paused) {
                 ambientAudio.play().catch(() => {});
+            }
+        });
+
+        bgVideo.addEventListener('ended', restartVideoLoop);
+
+        // Fallback if a browser stalls near the end instead of firing 'ended' cleanly
+        bgVideo.addEventListener('timeupdate', () => {
+            if (bgVideo.duration > 0.2 && bgVideo.currentTime >= bgVideo.duration - 0.05) {
+                restartVideoLoop();
             }
         });
 
