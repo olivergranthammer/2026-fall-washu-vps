@@ -73,8 +73,6 @@
             height: 100%;
             z-index: 0;
             object-fit: cover;
-            transform: translateZ(0);
-            backface-visibility: hidden;
         }
 
         /* Ensure page content sits on top of the video */
@@ -182,7 +180,7 @@
 
         <audio id="ambient-audio" src="wind.mp3" loop preload="auto"></audio>
 
-        <video autoplay muted playsinline preload="auto" id="bg-video">
+        <video autoplay muted playsinline loop preload="auto" id="bg-video">
             <source src="sunnysky.mp4" type="video/mp4">
         </video>
 
@@ -218,10 +216,12 @@
             soundIcon.src = isMuted ? SOUND_OFF_ICON : SOUND_ON_ICON;
         }
 
-        function restartVideoLoop() {
-            // Seek slightly past 0.0 to bypass a corrupted initial keyframe/buffer reset
-            bgVideo.currentTime = 0.04;
-            bgVideo.play().catch(() => {});
+        function ensureVideoPlaying() {
+            if (!bgVideo.paused) return;
+            const playPromise = bgVideo.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {});
+            }
         }
 
         // Start muted so browsers allow load/autoplay readiness; first click unmutes and plays
@@ -234,17 +234,17 @@
             syncSoundUI(nextMuted);
 
             if (!nextMuted && ambientAudio.paused) {
-                ambientAudio.play().catch(() => {});
+                const audioPromise = ambientAudio.play();
+                if (audioPromise && typeof audioPromise.catch === 'function') {
+                    audioPromise.catch(() => {});
+                }
             }
         });
 
-        bgVideo.addEventListener('ended', restartVideoLoop);
-
-        // Fallback if a browser stalls near the end instead of firing 'ended' cleanly
-        bgVideo.addEventListener('timeupdate', () => {
-            if (bgVideo.duration > 0.2 && bgVideo.currentTime >= bgVideo.duration - 0.05) {
-                restartVideoLoop();
-            }
+        // Fallback in case a browser pauses or stalls at the end of a loop instead of continuing cleanly
+        bgVideo.addEventListener('ended', () => {
+            bgVideo.currentTime = 0;
+            ensureVideoPlaying();
         });
 
         updateClock();
